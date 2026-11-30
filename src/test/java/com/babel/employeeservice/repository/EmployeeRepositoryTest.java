@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -67,6 +68,15 @@ class EmployeeRepositoryTest {
         List<Employee> result = employeeRepository.searchByNamePart("xyz", PageRequest.of(0, 20)).getContent();
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findAll_sortedByAgeDescending_ordersResults() {
+        List<Employee> result = employeeRepository
+                .findAll(PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "age")))
+                .getContent();
+
+        assertThat(result).extracting(Employee::getAge).containsExactly(40, 30);
     }
 
     @Test

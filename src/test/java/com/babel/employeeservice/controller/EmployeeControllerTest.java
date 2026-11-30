@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -74,6 +75,25 @@ class EmployeeControllerTest {
     void getAll_withOversizedPageSize_returns400() throws Exception {
         mockMvc.perform(get("/v1/employees").param("size", "1000000"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getAll_withInvalidSortField_returns400() throws Exception {
+        mockMvc.perform(get("/v1/employees").param("sortBy", "NOT_A_FIELD"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getAll_withSortParams_passesSortToService() throws Exception {
+        when(employeeService.findAll(any(Pageable.class))).thenReturn(samplePage());
+
+        mockMvc.perform(get("/v1/employees").param("sortBy", "AGE").param("direction", "DESC"))
+                .andExpect(status().isOk());
+
+        verify(employeeService).findAll(argThat(pageable -> {
+            Sort.Order order = pageable.getSort().getOrderFor("age");
+            return order != null && order.getDirection() == Sort.Direction.DESC;
+        }));
     }
 
     @Test

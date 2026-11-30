@@ -35,6 +35,38 @@
       }
     },
     {
+      "name": "Get All Employees - Sorted by Age Descending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/employees?page=0&size=20&sortBy=AGE&direction=DESC",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "employees"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "20" },
+            { "key": "sortBy", "value": "AGE" },
+            { "key": "direction", "value": "DESC" }
+          ]
+        },
+        "description": "sortBy is an enum allow-list: ID, FIRST_NAME, PATERNAL_LAST_NAME, AGE, BIRTH_DATE, REGISTRATION_DATE."
+      }
+    },
+    {
+      "name": "Get All Employees - Invalid Sort Field (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/employees?sortBy=NOT_A_FIELD",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "employees"],
+          "query": [{ "key": "sortBy", "value": "NOT_A_FIELD" }]
+        }
+      }
+    },
+    {
       "name": "Get All Employees - Invalid Pagination (400)",
       "request": {
         "method": "GET",
@@ -171,18 +203,20 @@
       }
     },
     {
-      "name": "Search Employees by Name (paginated)",
+      "name": "Search Employees by Name (paginated, sorted)",
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/v1/employees/search?name=mar&page=0&size=20",
+          "raw": "{{baseUrl}}/v1/employees/search?name=mar&page=0&size=20&sortBy=FIRST_NAME&direction=ASC",
           "host": ["{{baseUrl}}"],
           "path": ["v1", "employees", "search"],
           "query": [
             { "key": "name", "value": "mar" },
             { "key": "page", "value": "0" },
-            { "key": "size", "value": "20" }
+            { "key": "size", "value": "20" },
+            { "key": "sortBy", "value": "FIRST_NAME" },
+            { "key": "direction", "value": "ASC" }
           ]
         }
       }
