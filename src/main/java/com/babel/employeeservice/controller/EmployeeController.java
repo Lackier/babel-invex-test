@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -52,8 +53,11 @@ public class EmployeeController {
     public ResponseEntity<Page<EmployeeResponse>> getAll(
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE)
-            @Min(MIN_PAGE_SIZE) @Max(MAX_PAGE_SIZE) int size) {
-        return ResponseEntity.ok(employeeService.findAll(PageRequest.of(page, size)));
+            @Min(MIN_PAGE_SIZE) @Max(MAX_PAGE_SIZE) int size,
+            @RequestParam(defaultValue = "ID") EmployeeSortField sortBy,
+            @RequestParam(defaultValue = "ASC") Sort.Direction direction) {
+        Sort sort = Sort.by(direction, sortBy.getProperty());
+        return ResponseEntity.ok(employeeService.findAll(PageRequest.of(page, size, sort)));
     }
 
     @GetMapping("/search")
@@ -67,8 +71,11 @@ public class EmployeeController {
             @RequestParam @Parameter(description = "Partial name to search for") String name,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE)
-            @Min(MIN_PAGE_SIZE) @Max(MAX_PAGE_SIZE) int size) {
-        return ResponseEntity.ok(employeeService.search(name, PageRequest.of(page, size)));
+            @Min(MIN_PAGE_SIZE) @Max(MAX_PAGE_SIZE) int size,
+            @RequestParam(defaultValue = "ID") EmployeeSortField sortBy,
+            @RequestParam(defaultValue = "ASC") Sort.Direction direction) {
+        Sort sort = Sort.by(direction, sortBy.getProperty());
+        return ResponseEntity.ok(employeeService.search(name, PageRequest.of(page, size, sort)));
     }
 
     @GetMapping("/{id}")

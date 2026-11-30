@@ -83,20 +83,24 @@ Base path: `/v1/employees`
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/v1/employees?page=&size=` | List employees, paginated (default `size=20`, max `size=100`) |
+| GET | `/v1/employees?page=&size=&sortBy=&direction=` | List employees, paginated and sorted (default `size=20`, max `size=100`) |
 | GET | `/v1/employees/{id}` | Get employee by id (404 if not found) |
 | POST | `/v1/employees` | Create one or more employees (JSON array body, 201) |
 | PUT | `/v1/employees/{id}` | Update all or some fields (merges non-null fields) |
 | DELETE | `/v1/employees/{id}` | Delete by id (204) |
-| GET | `/v1/employees/search?name=&page=&size=` | Case-insensitive partial match across all name fields, paginated |
+| GET | `/v1/employees/search?name=&page=&size=&sortBy=&direction=` | Case-insensitive partial match across all name fields, paginated and sorted |
 
 `GET` list/search responses use Spring Data's standard `Page` JSON shape: `{ "content": [...], "totalElements": N, "totalPages": N, "number": 0, "size": 20, ... }`.
 
+`sortBy` is an enum allow-list (`ID`, `FIRST_NAME`, `PATERNAL_LAST_NAME`, `AGE`, `BIRTH_DATE`, `REGISTRATION_DATE`; default `ID`), `direction` is `ASC`/`DESC` (default `ASC`) — an invalid value for either returns 400 rather than binding to an arbitrary/unsafe property name.
+
 ### Examples
+
+All examples below need `-u admin:admin` (or whatever `SECURITY_USERNAME`/`SECURITY_PASSWORD` were set to) — every `/v1/employees/**` request requires it.
 
 **Create (one or many, always as an array):**
 ```bash
-curl -X POST http://localhost:8080/v1/employees \
+curl -u admin:admin -X POST http://localhost:8080/v1/employees \
   -H "Content-Type: application/json" \
   -d '[
     {"firstName":"Maria","paternalLastName":"Gonzalez","age":32,"sex":"FEMALE","birthDate":"10-01-1994","position":"Developer"},
@@ -106,14 +110,14 @@ curl -X POST http://localhost:8080/v1/employees \
 
 **Partial update** (omit a field to leave it unchanged; send `middleName`/`maternalLastName` as `null` to explicitly clear them):
 ```bash
-curl -X PUT http://localhost:8080/v1/employees/1 \
+curl -u admin:admin -X PUT http://localhost:8080/v1/employees/1 \
   -H "Content-Type: application/json" \
   -d '{"position":"Senior Developer","middleName":null}'
 ```
 
-**Search (page 2, 10 per page):**
+**Search (page 2, 10 per page, sorted by age descending):**
 ```bash
-curl "http://localhost:8080/v1/employees/search?name=mar&page=1&size=10"
+curl -u admin:admin "http://localhost:8080/v1/employees/search?name=mar&page=1&size=10&sortBy=AGE&direction=DESC"
 ```
 
 ## Project structure
